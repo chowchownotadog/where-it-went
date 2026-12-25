@@ -6,3 +6,4 @@
 - Screens change data only through `actions` in `expo/lib/store.ts`. Why: one place persists and notifies.
 - File, photo and share access goes through `expo/lib/files.ts` (phone) and `expo/lib/files.web.ts` (Quick view), with native modules loaded behind an availability check. Why: a missing module must not crash launch.
 - No home-screen widget target: Lovable cannot sign app extensions yet. Why: it fails phone installs.
+- `.github/workflows/android-apk.yml` builds the APK on GitHub (prebuild + Gradle release, arm64 only) and publishes it as the `latest` release. Why: the owner installs from GitHub; `expo/android` stays generated, not committed.
