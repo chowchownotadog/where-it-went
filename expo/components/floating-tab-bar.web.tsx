@@ -35,7 +35,7 @@ export function FloatingTabBar({
   const insets = useSafeAreaInsets();
   useToastClearance(BAR_HEIGHT + BAR_GAP);
   const glass = {
-    backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
+    backgroundColor: "rgba(18,23,20,0.94)",
     borderWidth: 0.5,
     borderColor: dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)",
     ...(Platform.OS === "web"
@@ -79,7 +79,7 @@ export function FloatingTabBar({
           right: 0,
           bottom: BAR_GAP + insets.bottom,
           alignItems: "center",
-          paddingHorizontal: 20,
+          paddingHorizontal: 12,
         }}
       >
         <View
@@ -109,7 +109,7 @@ export function FloatingTabBar({
               const focused = state.routes[state.index]?.key === route.key;
               const tint = focused
                 ? (options.tabBarActiveTintColor ?? colors.primary)
-                : colors.foreground;
+                : "#aeb8b2";
               const label =
                 typeof options.tabBarLabel === "string"
                   ? options.tabBarLabel
@@ -131,18 +131,14 @@ export function FloatingTabBar({
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                   onPress={onPress}
                   style={{
-                    minWidth: 76,
+                    minWidth: 62,
                     minHeight: 44,
-                    paddingHorizontal: 14,
+                    paddingHorizontal: 8,
                     borderRadius: (BAR_HEIGHT - 8) / 2,
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 2,
-                    backgroundColor: focused
-                      ? dark
-                        ? "rgba(255,255,255,0.12)"
-                        : "rgba(0,0,0,0.06)"
-                      : "transparent",
+                    backgroundColor: focused ? "rgba(255,255,255,0.12)" : "transparent",
                   }}
                 >
                   <View>
@@ -202,7 +198,7 @@ export function FloatingTabBar({
             >
               <SymbolView
                 name={{ web: action.web } as never}
-                tintColor={colors.primary}
+                tintColor="#34c98a"
                 size={26}
               />
             </Pressable>

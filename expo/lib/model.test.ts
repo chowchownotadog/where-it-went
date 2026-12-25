@@ -1,0 +1,88 @@
+import { expect, test } from "bun:test";
+
+import { type Bill, type Expense, calc, editBill, monthStats, parseCSV, renameCategory, suggestCategory, toCSV } from "./model";
+
+const ex = (date: string, sgd: number, category = "Lunch", extra: Partial<Expense> = {}): Expense => ({
+  id: date + sgd, date, sgd, category, note: "", ...extra,
+});
+const bill = (amount: number, paid: string[], extra: Partial<Bill> = {}): Bill => ({
+  id: "b" + amount, name: "Rent", amount, dueDay: 1, month: 0, start: "2026-01", paid, ...extra,
+});
+
+test("spent = expenses up to today + paid bills; committed adds unpaid bills and future-dated; left = budget − committed", () => {
+  const s = monthStats(
+    {
+      expenses: [ex("2026-12-10", 100), ex("2026-12-25", 20), ex("2026-12-28", 50), ex("2026-11-30", 999)],
+      bills: [bill(800, ["2026-12"]), bill(60, [])],
+      budgets: { "2026-12": 2000 },
+      payday: 27,
+    },
+    "2026-12",
+    "2026-12-25",
+  );
+  expect(s.spent).toBe(920);
+  expect(s.unpaid).toBe(60);
+  expect(s.later).toBe(50);
+  expect(s.committed).toBe(1030);
+  expect(s.left).toBe(970);
+});
+
+test("pace = budget × day ÷ days in month", () => {
+  const s = monthStats({ expenses: [], bills: [], budgets: { "2026-12": 3100 }, payday: 27 }, "2026-12", "2026-12-25");
+  expect(s.pace).toBe(2500);
+  expect(s.perDayMonth).toBe(round(3100 / 7));
+  expect(s.perDayPayday).toBe(1550);
+});
+const round = (n: number) => Math.round(n * 100) / 100;
+
+test("budget is stored per month; a month without one takes the latest earlier budget", () => {
+  const d = { expenses: [], bills: [], budgets: { "2026-10": 1800, "2026-12": 2000 }, payday: 27 };
+  expect(monthStats(d, "2026-11", "2026-12-25").budget).toBe(1800);
+  expect(monthStats(d, "2026-12", "2026-12-25").budget).toBe(2000);
+});
+
+test("editing a bill amount keeps the old amount for past months and uses the new one from this month", () => {
+  const bills = editBill([bill(800, ["2026-11", "2026-12"])], "b800", { amount: 850 }, "2026-12", "new");
+  const d = { expenses: [], bills, budgets: {}, payday: 27 };
+  expect(monthStats(d, "2026-11", "2026-12-25").spent).toBe(800);
+  expect(monthStats(d, "2026-12", "2026-12-25").spent).toBe(850);
+  expect(monthStats(d, "2027-01", "2026-12-25").unpaid).toBe(850);
+});
+
+test("yearly bills count only in their month", () => {
+  const d = { expenses: [], bills: [bill(120, [], { month: 3 })], budgets: {}, payday: 27 };
+  expect(monthStats(d, "2026-12", "2026-12-25").unpaid).toBe(0);
+  expect(monthStats(d, "2027-03", "2026-12-25").unpaid).toBe(120);
+});
+
+test("renaming a category renames past expenses", () => {
+  const d = renameCategory(
+    { categories: ["Lunch", "Taxi"], expenses: [ex("2026-01-01", 5, "Taxi")], limits: { Taxi: 100 }, types: {} },
+    "Taxi",
+    "Grab",
+  );
+  expect(d.expenses[0].category).toBe("Grab");
+  expect(d.categories).toEqual(["Lunch", "Grab"]);
+  expect(d.limits).toEqual({ Grab: 100 });
+});
+
+test("keypad maths", () => {
+  expect(calc("12.5+3×2")).toBe(18.5);
+  expect(calc("10−4÷2")).toBe(8);
+  expect(calc("7+")).toBeNull();
+  expect(calc("5÷0")).toBeNull();
+});
+
+test("note keywords suggest a category", () => {
+  const cats = ["Taxi", "Breakfast", "Bills"];
+  expect(suggestCategory("Grab to office", cats)).toBe("Taxi");
+  expect(suggestCategory("kopi c", cats)).toBe("Breakfast");
+  expect(suggestCategory("rent", cats)).toBe("Bills");
+});
+
+test("CSV keeps RM paid and its SGD value, dd/MM/yyyy, negative = expense", () => {
+  const csv = toCSV([ex("2026-12-05", 9.09, "Dinner", { myr: 30, note: "nasi, lemak" })]);
+  expect(csv.split("\n")[1]).toBe('05/12/2026,MYR,Dinner,-30.00,MYR,-9.09,SGD,"nasi, lemak"');
+  const back = parseCSV(csv + "\n01/12/2026,SGD,Salary,3000.00,SGD,3000.00,SGD,pay");
+  expect(back).toEqual([{ date: "2026-12-05", sgd: 9.09, category: "Dinner", note: "nasi, lemak", myr: 30 }]);
+});

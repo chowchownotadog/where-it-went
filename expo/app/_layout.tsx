@@ -17,7 +17,9 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { useReminders } from "../lib/reminders";
+import { useLoaded } from "../lib/store";
+import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -57,6 +59,17 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const loaded = useLoaded();
+  useReminders();
+  const ground = palette[scheme].background;
+  // Pushed screens carry the native bar; the tabs and the green add screen draw their own tops.
+  const bar = {
+    headerShown: true,
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: "minimal" as const,
+    headerStyle: Platform.OS === "web" ? { backgroundColor: ground } : undefined,
+    contentStyle: { backgroundColor: ground },
+  };
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -71,7 +84,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || !loaded) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -91,7 +104,16 @@ export default function RootLayout() {
                       headerShown: false,
                       ...platformStackOptions,
                     }}
-                  />
+                  >
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="expense" options={{ presentation: "modal" }} />
+                    <Stack.Screen name="bills" options={{ ...bar, title: "Bills" }} />
+                    <Stack.Screen name="bill" options={{ ...bar, title: "Bill" }} />
+                    <Stack.Screen name="search" options={{ ...bar, title: "Search" }} />
+                    <Stack.Screen name="settings" options={{ ...bar, title: "Settings" }} />
+                    <Stack.Screen name="goal" options={{ ...bar, title: "Goal" }} />
+                    <Stack.Screen name="category" options={{ ...bar, title: "Category" }} />
+                  </Stack>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>
