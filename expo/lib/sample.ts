@@ -23,9 +23,9 @@ export function sampleData(today: string): Data {
     if (rnd() < 0.8) add(date, [5.5, 6.5, 7.2, 8][Math.floor(rnd() * 4)], "Lunch", weekday ? "Cai fan" : "Chicken rice");
     if (rnd() < 0.45) add(date, [9.8, 12.5, 16][Math.floor(rnd() * 3)], "Dinner", "");
     if (dow === 6) add(date, 38 + Math.floor(rnd() * 24), "Grocery", "FairPrice");
-    if (rnd() < 0.12) add(date, 14.6, "Taxi", "Grab home");
+    if (rnd() < 0.12) add(date, 14.6, "Transport", "Grab home");
     if (rnd() < 0.06) add(date, 24 + Math.floor(rnd() * 40), "Shopping", "Shopee");
-    if (rnd() < 0.05) add(date, 5.9, "Snacks", "Bubble tea");
+    if (rnd() < 0.05) add(date, 5.9, "Snacks & Drinks", "Bubble tea");
   }
   add(addDays(today, 2), 68, "Entertainment", "Concert ticket");
 
@@ -52,13 +52,14 @@ export function sampleData(today: string): Data {
       { id: "sg2", name: "Emergency fund", target: 10000, saved: 6400 },
     ],
     budgets: { [start]: 2400 },
-    limits: { Lunch: 180, Taxi: 60, Shopping: 100 },
+    limits: { Lunch: 180, Transport: 120, Shopping: 100 },
     types: {},
     categories: CATEGORIES,
     fx: { rate: 3.28, date: addDays(today, -3) },
     gross: 4200,
     payday: 27,
     remind: { bills: false, nightly: false, budget: true },
+    cats: 2,
     sample: true,
   };
 }
@@ -77,6 +78,7 @@ export function emptyData(today: string, keep?: Data): Data {
     gross: 0,
     payday: keep?.payday ?? 27,
     remind: keep?.remind ?? { bills: false, nightly: false, budget: true },
+    cats: 2,
     sample: false,
   };
 }

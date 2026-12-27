@@ -38,6 +38,8 @@ export type Data = {
   limits: Record<string, number>;
   types: Record<string, CatType>;
   categories: string[];
+  /** 2 once the saved categories are on the current list. */
+  cats?: 2;
   /** MYR for 1 SGD, and the day it was set. */
   fx: { rate: number; date: string };
   gross: number;
@@ -47,43 +49,71 @@ export type Data = {
 };
 
 export const CATEGORIES = [
-  "Bills", "Breakfast", "Lunch", "Dinner", "Snacks", "Food", "Eating out", "Grocery", "Transport", "Taxi", "Car",
-  "Phone", "Communications", "Clothes", "Shopping", "Electronics", "Entertainment", "Gifts", "Gym", "Haircut",
-  "Health", "Travel", "House", "Toiletry", "请吃", "Others",
+  "Breakfast", "Lunch", "Dinner", "Supper", "Snacks & Drinks", "Grocery", "Rent", "Parents", "Subscriptions",
+  "Transport", "Health", "Personal", "Shopping", "Electronics", "Entertainment", "Belanja", "Gifts", "Travel",
+  "Toiletry", "Others", "Clothes",
 ];
 
 export const DEFAULT_TYPES: Record<string, CatType> = {
-  Bills: "Must", Grocery: "Must", Transport: "Must", Phone: "Must", Communications: "Must", Health: "Must", House: "Must",
-  Breakfast: "Need", Lunch: "Need", Dinner: "Need", Food: "Need", Car: "Need", Toiletry: "Need", Haircut: "Need", Gym: "Need",
+  Rent: "Must", Grocery: "Must", Transport: "Must", Health: "Must", Parents: "Must", Bills: "Must",
+  Breakfast: "Need", Lunch: "Need", Dinner: "Need", Toiletry: "Need", Personal: "Need",
 };
 
 export const typeOf = (d: Pick<Data, "types">, cat: string): CatType => d.types[cat] ?? DEFAULT_TYPES[cat] ?? "Want";
 
+/** The first category list, and where its dropped names went. Names not listed here stay as they are. */
+const OLD_CATEGORIES = [
+  "Bills", "Breakfast", "Lunch", "Dinner", "Snacks", "Food", "Eating out", "Grocery", "Transport", "Taxi", "Car",
+  "Phone", "Communications", "Clothes", "Shopping", "Electronics", "Entertainment", "Gifts", "Gym", "Haircut",
+  "Health", "Travel", "House", "Toiletry", "请吃", "Others",
+];
+const MOVED: Record<string, string> = {
+  Snacks: "Snacks & Drinks", 请吃: "Belanja", Taxi: "Transport", Car: "Transport",
+  Phone: "Subscriptions", Communications: "Subscriptions", Gym: "Personal", Haircut: "Personal",
+};
+
+/**
+ * Brings data saved with the first category list onto the current one. Past expenses keep their meaning:
+ * moved names follow MOVED, and any other name still in use stays at the end of the list.
+ */
+export function migrateCategories<T extends Pick<Data, "categories" | "expenses" | "limits" | "types" | "cats">>(d: T): T {
+  if (d.cats === 2) return d;
+  const to = (c: string) => MOVED[c] ?? c;
+  const expenses = d.expenses.map((e) => (MOVED[e.category] ? { ...e, category: MOVED[e.category] } : e));
+  const limits: Record<string, number> = {};
+  for (const [c, v] of Object.entries(d.limits)) limits[to(c)] = round2((limits[to(c)] ?? 0) + v);
+  const types: Record<string, CatType> = {};
+  for (const [c, v] of Object.entries(d.types)) types[to(c)] ??= v;
+  const own = d.categories.filter((c) => !OLD_CATEGORIES.includes(c));
+  const extra = [...own, ...expenses.map((e) => e.category), ...Object.keys(limits)].filter((c) => !CATEGORIES.includes(c));
+  return { ...d, cats: 2, categories: [...CATEGORIES, ...new Set(extra)], expenses, limits, types };
+}
+
 const KEYWORDS: [RegExp, string][] = [
-  [/grab ?food|foodpanda|deliveroo/i, "Food"],
-  [/grab|gojek|tada|taxi|cab|ryde/i, "Taxi"],
-  [/mrt|bus|ez-?link|simplygo|train|lrt/i, "Transport"],
+  [/grab ?food|foodpanda|deliveroo/i, ""],
+  [/grab|gojek|tada|taxi|cab|ryde|mrt|bus|ez-?link|simplygo|train|lrt|petrol|parking|toll|erp/i, "Transport"],
   [/kopi|teh|toast|kaya|breakfast|roti/i, "Breakfast"],
   [/lunch|cai fan|chicken rice|mixed rice/i, "Lunch"],
-  [/dinner|supper/i, "Dinner"],
-  [/rent|electric|utilit|water bill|sp group|insurance|wifi|broadband/i, "Bills"],
+  [/supper/i, "Supper"],
+  [/dinner/i, "Dinner"],
+  [/rent|landlord/i, "Rent"],
+  [/parents|mum|mom|dad|allowance/i, "Parents"],
   [/ntuc|fairprice|giant|sheng siong|cold storage|grocer|market|aeon|jaya/i, "Grocery"],
-  [/petrol|parking|toll|erp|shell|caltex|esso/i, "Car"],
-  [/singtel|starhub|m1|simba|prepaid|top ?up/i, "Phone"],
-  [/netflix|spotify|movie|cinema|game|disney/i, "Entertainment"],
-  [/gym|fitness|yoga/i, "Gym"],
-  [/hair|barber/i, "Haircut"],
+  [/singtel|starhub|m1|simba|netflix|spotify|disney|icloud|youtube|subscription|wifi|broadband/i, "Subscriptions"],
+  [/movie|cinema|game|concert/i, "Entertainment"],
+  [/gym|fitness|yoga|hair|barber/i, "Personal"],
   [/clinic|doctor|pharma|guardian|watsons|dental/i, "Health"],
   [/shopee|lazada|amazon|taobao/i, "Shopping"],
   [/uniqlo|shirt|shoes|zara/i, "Clothes"],
-  [/bubble tea|bbt|snack|koi|liho|chips/i, "Snacks"],
+  [/bubble tea|bbt|snack|koi|liho|chips|drink|coffee|starbucks/i, "Snacks & Drinks"],
   [/gift|angbao|ang pao|present/i, "Gifts"],
   [/flight|hotel|airbnb|scoot|airasia/i, "Travel"],
-  [/treat|请/i, "请吃"],
-  [/restaurant|cafe|buffet|hotpot|haidilao/i, "Eating out"],
+  [/treat|belanja|请/i, "Belanja"],
+  [/shampoo|soap|toothpaste|tissue/i, "Toiletry"],
+  [/laptop|charger|cable|earbuds/i, "Electronics"],
 ];
 
-/** The category a note points to (Grab → Taxi, kopi → Breakfast, rent → Bills), if the list still has it. */
+/** The category a note points to (Grab → Transport, kopi → Breakfast, rent → Rent), if the list still has it. */
 export function suggestCategory(note: string, categories: string[]): string | undefined {
   if (!note.trim()) return undefined;
   const hit = KEYWORDS.find(([re]) => re.test(note));

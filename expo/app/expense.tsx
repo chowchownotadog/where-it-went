@@ -26,7 +26,7 @@ const OPS = "+−×÷";
 
 function byTimeOfDay(categories: string[]) {
   const h = new Date().getHours();
-  const guess = h < 11 ? "Breakfast" : h < 16 ? "Lunch" : "Dinner";
+  const guess = h < 4 ? "Supper" : h < 11 ? "Breakfast" : h < 16 ? "Lunch" : h < 22 ? "Dinner" : "Supper";
   return categories.includes(guess) ? guess : categories[0];
 }
 

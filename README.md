@@ -150,13 +150,11 @@ Build a mobile-first expense tracker. Short labels. SGD + MYR.
 
 - Budget per month, category limits, category types, goals, FX rate + date
 
-- Categories: Bills, Breakfast, Lunch, Dinner, Snacks, Food, Eating out,
+- Categories: Breakfast, Lunch, Dinner, Supper, Snacks & Drinks, Grocery, Rent,
 
-  Grocery, Transport, Taxi, Car, Phone, Communications, Clothes, Shopping,
+  Parents, Subscriptions, Transport, Health, Personal, Shopping, Electronics,
 
-  Electronics, Entertainment, Gifts, Gym, Haircut, Health, Travel, House,
-
-  Toiletry, 请吃, Others
+  Entertainment, Belanja, Gifts, Travel, Toiletry, Others, Clothes
 
 
 

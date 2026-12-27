@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 import {
-  addMonths, type Bill, type CatType, type Data, dayKey, editBill, type Expense, type Goal, monthStats,
+  addMonths, type Bill, type CatType, type Data, dayKey, editBill, type Expense, type Goal, migrateCategories, monthStats,
   renameCategory, round2, ymOf,
 } from "./model";
 import { emptyData, sampleData } from "./sample";
@@ -26,9 +26,12 @@ function set(next: Data) {
   AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
 }
 
+/** Saved or restored data: missing fields filled in, categories brought onto the current list. */
+const fromSaved = (saved: Data): Data => migrateCategories({ ...emptyData(todayKey()), ...saved, cats: saved.cats });
+
 AsyncStorage.getItem(KEY)
   .then((raw) => {
-    if (raw) data = { ...emptyData(todayKey()), ...(JSON.parse(raw) as Data) };
+    if (raw) data = fromSaved(JSON.parse(raw) as Data);
   })
   .catch(() => {})
   .finally(() => {
@@ -148,6 +151,6 @@ export const actions = {
     set(emptyData(todayKey(), data));
   },
   replaceAll(next: Data) {
-    set({ ...emptyData(todayKey()), ...next, sample: false });
+    set({ ...fromSaved(next), sample: false });
   },
 };

@@ -28,6 +28,13 @@ const ICONS: Record<string, [string, string]> = {
   Toiletry: ["shower", "soap"],
   请吃: ["person.2", "group"],
   Others: ["ellipsis.circle", "more_horiz"],
+  Supper: ["moon.stars", "bedtime"],
+  "Snacks & Drinks": ["popcorn", "local_cafe"],
+  Rent: ["house", "home"],
+  Parents: ["figure.2.and.child.holdinghands", "family_restroom"],
+  Subscriptions: ["arrow.triangle.2.circlepath", "autorenew"],
+  Personal: ["person", "person"],
+  Belanja: ["person.2", "group"],
 };
 
 export function catSymbol(category: string) {

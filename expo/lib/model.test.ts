@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { type Bill, type Expense, calc, editBill, monthStats, parseCSV, renameCategory, suggestCategory, toCSV } from "./model";
+import { type Bill, type Expense, calc, CATEGORIES, editBill, migrateCategories, monthStats, parseCSV, renameCategory, suggestCategory, toCSV } from "./model";
 
 const ex = (date: string, sgd: number, category = "Lunch", extra: Partial<Expense> = {}): Expense => ({
   id: date + sgd, date, sgd, category, note: "", ...extra,
@@ -74,10 +74,31 @@ test("keypad maths", () => {
 });
 
 test("note keywords suggest a category", () => {
-  const cats = ["Taxi", "Breakfast", "Bills"];
-  expect(suggestCategory("Grab to office", cats)).toBe("Taxi");
-  expect(suggestCategory("kopi c", cats)).toBe("Breakfast");
-  expect(suggestCategory("rent", cats)).toBe("Bills");
+  expect(suggestCategory("Grab to office", CATEGORIES)).toBe("Transport");
+  expect(suggestCategory("kopi c", CATEGORIES)).toBe("Breakfast");
+  expect(suggestCategory("rent", CATEGORIES)).toBe("Rent");
+});
+
+test("the owner's category list, each name once", () => {
+  expect(CATEGORIES).toEqual([
+    "Breakfast", "Lunch", "Dinner", "Supper", "Snacks & Drinks", "Grocery", "Rent", "Parents", "Subscriptions",
+    "Transport", "Health", "Personal", "Shopping", "Electronics", "Entertainment", "Belanja", "Gifts", "Travel",
+    "Toiletry", "Others", "Clothes",
+  ]);
+});
+
+test("data saved with the first list moves onto the new one without losing expenses", () => {
+  const d = migrateCategories({
+    categories: ["Lunch", "Taxi", "Food", "Pets"],
+    expenses: [ex("2026-01-01", 5, "Taxi"), ex("2026-01-02", 8, "Food"), ex("2026-01-03", 3, "请吃")],
+    limits: { Taxi: 60, Transport: 40 },
+    types: { Gym: "Want" },
+  });
+  expect(d.expenses.map((e) => e.category)).toEqual(["Transport", "Food", "Belanja"]);
+  expect(d.categories).toEqual([...CATEGORIES, "Pets", "Food"]);
+  expect(d.limits).toEqual({ Transport: 100 });
+  expect(d.types).toEqual({ Personal: "Want" });
+  expect(migrateCategories(d)).toBe(d);
 });
 
 test("CSV keeps RM paid and its SGD value, dd/MM/yyyy, negative = expense", () => {

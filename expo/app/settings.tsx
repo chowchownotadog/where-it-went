@@ -37,7 +37,7 @@ export default function SettingsScreen() {
   const exportMonth = async () => {
     if (!canSaveFiles) return unavailable();
     const rows = d.expenses.filter((e) => ymOf(e.date) === ym);
-    // The BOM lets Excel read 请吃 and other non-Latin text.
+    // The BOM lets Excel read non-Latin text.
     await saveFile(`expenses-${ym}.csv`, `\uFEFF${toCSV(rows)}`, "text/csv").catch(() => toast.show({ message: "Export failed" }));
   };
   const backup = async () => {
