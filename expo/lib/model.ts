@@ -261,6 +261,13 @@ export function editBill(bills: Bill[], id: string, patch: Partial<Omit<Bill, "i
   return bills.flatMap((b) => (b.id === id ? [closed, next] : [b]));
 }
 
+/** Adds a category at the end of the list; blank names and names already there (any letter case) are refused. */
+export function addCategory(categories: string[], raw: string) {
+  const name = raw.trim();
+  if (!name || categories.some((c) => c.toLowerCase() === name.toLowerCase())) return categories;
+  return [...categories, name];
+}
+
 /** Renames a category everywhere: the list, past expenses, its limit and its type. */
 export function renameCategory<T extends Pick<Data, "categories" | "expenses" | "limits" | "types">>(d: T, from: string, to: string): T {
   const name = to.trim();

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { type Bill, type Expense, calc, CATEGORIES, editBill, migrateCategories, monthStats, parseCSV, renameCategory, suggestCategory, toCSV } from "./model";
+import { addCategory, type Bill, type Expense, calc, CATEGORIES, editBill, migrateCategories, monthStats, parseCSV, renameCategory, suggestCategory, toCSV } from "./model";
 
 const ex = (date: string, sgd: number, category = "Lunch", extra: Partial<Expense> = {}): Expense => ({
   id: date + sgd, date, sgd, category, note: "", ...extra,
@@ -106,4 +106,10 @@ test("CSV keeps RM paid and its SGD value, dd/MM/yyyy, negative = expense", () =
   expect(csv.split("\n")[1]).toBe('05/12/2026,MYR,Dinner,-30.00,MYR,-9.09,SGD,"nasi, lemak"');
   const back = parseCSV(csv + "\n01/12/2026,SGD,Salary,3000.00,SGD,3000.00,SGD,pay");
   expect(back).toEqual([{ date: "2026-12-05", sgd: 9.09, category: "Dinner", note: "nasi, lemak", myr: 30 }]);
+});
+
+test("a new category joins the end of the list; blanks and repeats are refused", () => {
+  expect(addCategory(["Lunch"], " Pets ")).toEqual(["Lunch", "Pets"]);
+  expect(addCategory(["Lunch"], "lunch")).toEqual(["Lunch"]);
+  expect(addCategory(["Lunch"], "  ")).toEqual(["Lunch"]);
 });

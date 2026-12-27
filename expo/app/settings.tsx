@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CatIcon, Group, NumField, SectionTitle } from "@/components/app";
 import { Stepper, Toggle } from "@/components/native";
 import { NotificationPrimer } from "@/components/os/NotificationPrimer";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { canPickFiles, canSaveFiles, pickText, saveFile, shareText } from "@/lib/files";
@@ -32,6 +34,15 @@ export default function SettingsScreen() {
   const toast = useToast();
   const today = todayKey();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [newCat, setNewCat] = useState("");
+  const taken = d.categories.some((c) => c.toLowerCase() === newCat.trim().toLowerCase());
+  const canAdd = !!newCat.trim() && !taken;
+  const addCat = () => {
+    const name = newCat.trim();
+    if (!actions.addCategory(name)) return;
+    setNewCat("");
+    toast.show({ message: `Added ${name}`, symbol: "checkmark", action: { label: "Undo", onPress: () => actions.removeCategory(name) } });
+  };
   const unavailable = () => toast.show({ message: "Needs the next app update" });
 
   const exportMonth = async () => {
@@ -123,6 +134,13 @@ export default function SettingsScreen() {
             </Pressable>
           ))}
         </Group>
+        <View className="mt-stack flex-row gap-stack">
+          <Input className="flex-1 bg-card" value={newCat} onChangeText={setNewCat} placeholder="New category" accessibilityLabel="New category" returnKeyType="done" onSubmitEditing={addCat} />
+          <Button disabled={!canAdd} style={{ opacity: canAdd ? 1 : 0.4 }} onPress={addCat}>
+            Add
+          </Button>
+        </View>
+        {taken ? <Text className="mt-1 px-1 text-[13px] text-destructive">Name already used</Text> : null}
       </ScrollView>
       <NotificationPrimer when={d.remind.bills || d.remind.nightly} symbol="bell" title="Reminders" body="A nudge the day before a bill is due, and at 9 pm if nothing was logged." />
     </KeyboardAvoidingView>

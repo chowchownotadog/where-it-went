@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 import {
-  addMonths, type Bill, type CatType, type Data, dayKey, editBill, type Expense, type Goal, migrateCategories, monthStats,
+  addCategory, addMonths, type Bill, type CatType, type Data, dayKey, editBill, type Expense, type Goal, migrateCategories, monthStats,
   renameCategory, round2, ymOf,
 } from "./model";
 import { emptyData, sampleData } from "./sample";
@@ -130,6 +130,14 @@ export const actions = {
   },
   setType(category: string, type: CatType) {
     set({ ...data, types: { ...data.types, [category]: type } });
+  },
+  addCategory(name: string) {
+    const categories = addCategory(data.categories, name);
+    if (categories !== data.categories) set({ ...data, categories });
+    return categories !== data.categories;
+  },
+  removeCategory(name: string) {
+    set({ ...data, categories: data.categories.filter((c) => c !== name) });
   },
   renameCategory(from: string, to: string) {
     const next = renameCategory(data, from, to);
