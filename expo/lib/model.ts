@@ -96,34 +96,61 @@ export const mealAt = (hour: number) =>
 /** Stands for the meal at the time of entry: a dish can be any meal. */
 const MEAL = "*meal";
 
-/** Dishes and eateries, matched with spaces and punctuation removed: "Char siew fan", "Charsiewfan", "McDonald's". */
-const DISHES =
-  /mcd|mcdonald|macdonald|kfc|burgerking|jollibee|mosburger|subway|texaschicken|4fingers|charsiew|charsiu|chasiew|hakkamee|wantonmee|wantanmee|wonton|wantan|banmian|panmee|bakchor|bcm|chickenrice|duckrice|caifan|caipng|mixedrice|economicrice|nasilemak|nasigoreng|nasikandar|nasipadang|nasikerabu|meegoreng|meerebus|meesiam|meepok|meehoon|hokkienmee|prawnmee|lormee|currymee|laksa|kwayteow|kueyteow|kwaychap|horfun|beehoon|mihun|yongtaufoo|ytf|fishsoup|bakkutteh|porridge|congee|satay|dimsum|popiah|carrotcake|chaitowkway|ramen|sushi|pasta|pizza|burger|briyani|biryani|malatang|malaxiangguo|malahotpot|zichar|tzechar|steamboat|hotpot|bbq|hawker|foodcourt|grabfood|foodpanda|deliveroo/;
-const DISH_WORDS = /mee\b|\b(mian|rice|noodles?|nasi|soup|mala|curry)\b/i;
+/** Whole words or phrases, any letter case, with an optional plural s: "grab|touch ?n ?go". */
+const words = (list: string) => new RegExp(`\\b(?:${list})s?\\b`, "i");
+
+/** Snacks whose names contain a dish word; checked before the dishes, with spaces and punctuation removed. */
+const SNACKS_FIRST = /currypuff|karipap|oldchangkee|icecream|aiskrim|icekacang|aiskacang|tauhuay|tauhuey|taufufa|bubbletea|milktea/;
+
+/** Dishes and eateries of Singapore and Malaysia, matched with spaces and punctuation removed: "Char siew fan", "Charsiewfan", "McDonald's". */
+const DISHES = new RegExp(
+  [
+    // eateries
+    "mcd|mcdonald|macdonald|kfc|burgerking|jollibee|mosburger|subway|texaschicken|4fingers|popeyes|pizzahut|dominos|marrybrown|ramly|ramlee|nandos",
+    "saizeriya|sukiya|yoshinoya|pepperlunch|sushiking|sushiro|genkisushi|haidilao|dintaifung|crystaljade|swensen|astons|stuffd|wokhey|pastamania|soupspoon",
+    "oldtown|papparich|paparich|secretrecipe|toastbox|yakun|kopitiam|koufu|foodrepublic|foodjunction|hawker|foodcourt|warung|restoran|restaurant|kedaimakan",
+    "grabfood|foodpanda|deliveroo|shopeefood",
+    // rice
+    "chickenrice|duckrice|friedrice|claypot|caifan|caipng|chapfan|zapfan|mixedrice|economicrice|economyrice|charsiew|charsiu|chasiew|siewyoke|siuyuk|roastpork|roastduck|roastmeat",
+    "nasilemak|nasigoreng|nasikandar|nasipadang|nasiayam|nasicampur|nasikerabu|nasikukus|briyani|biryani|biriyani|porridge|congee|bubur",
+    // noodles
+    "hakkamee|wantonmee|wantanmee|wonton|wantan|banmian|panmee|bakchor|hokkienmee|prawnmee|lormee|currymee|kolomee|yeemee",
+    "meegoreng|meerebus|meesiam|meepok|meesoto|meehoon|beehoon|bihun|mihun|laksa|kwayteow|kueyteow|kuayteow|koayteow|kwaychap|horfun|hofun|cheecheongfun",
+    // the rest
+    "yongtaufoo|yongtaufu|yongtauhu|fishsoup|fishball|bakkutteh|satay|dimsum|popiah|carrotcake|chaitowkway|orluak|orhluak|oysteromelette|chweekueh|rojak|lontong",
+    "prata|roticanai|thosai|tosai|chapati|murtabak|tandoori|ayampenyet|ikanbakar|rendang|sambal|tomyam|tomyum|padthai|kimchi|bibimbap|donburi|sushi|pizza|burger",
+    "friedchicken|chickenchop|fishandchips|fishnchips|westernfood|malatang|malaxiangguo|malahotpot|zichar|tzechar|daichow|steamboat|hotpot|bbq|dabao|tapau|tapao|bungkus",
+  ].join("|"),
+);
+/** Short dish words that only count as whole words, so "meeting", "phone" and "camera men" stay out. */
+const DISH_WORDS =
+  /mee\b|\b(?:mian|rice|noodles?|nasi|soup|sup|mala|curry|kari|makan|mamak|ayam|ikan|udon|soba|ramen|pasta|pho|naan|dosai?|bento|bcm|ytf|bkt|ckt|ccf|mlxg)\b/i;
 
 const KEYWORDS: [RegExp, string][] = [
-  [/breakfast/i, "Breakfast"],
+  [/breakfast|sarapan/i, "Breakfast"],
   [/lunch/i, "Lunch"],
   [/supper/i, "Supper"],
   [/dinner/i, "Dinner"],
   [DISH_WORDS, MEAL],
-  [/grab|gojek|tada|taxi|cab|ryde|mrt|bus|ez-?link|simplygo|train|lrt|petrol|parking|toll|erp/i, "Transport"],
-  [/kopi|teh|toast|kaya|roti/i, "Breakfast"],
-  [/rent|landlord/i, "Rent"],
-  [/parents|mum|mom|dad|allowance/i, "Parents"],
-  [/ntuc|fairprice|giant|sheng siong|cold storage|grocer|market|aeon|jaya/i, "Grocery"],
-  [/singtel|starhub|m1|simba|netflix|spotify|disney|icloud|youtube|subscription|wifi|broadband/i, "Subscriptions"],
-  [/movie|cinema|game|concert/i, "Entertainment"],
-  [/gym|fitness|yoga|hair|barber/i, "Personal"],
-  [/clinic|doctor|pharma|guardian|watsons|dental/i, "Health"],
-  [/shopee|lazada|amazon|taobao/i, "Shopping"],
-  [/uniqlo|shirt|shoes|zara/i, "Clothes"],
-  [/bubble tea|bbt|snack|koi|liho|chips|drink|coffee|starbucks/i, "Snacks & Drinks"],
-  [/gift|angbao|ang pao|present/i, "Gifts"],
-  [/flight|hotel|airbnb|scoot|airasia/i, "Travel"],
-  [/treat|belanja|请/i, "Belanja"],
-  [/shampoo|soap|toothpaste|tissue/i, "Toiletry"],
-  [/laptop|charger|cable|earbuds/i, "Electronics"],
+  [words("grab|gojek|tada|ryde|maxim|indrive|taxi|teksi|cab|comfortdelgro|cdg|mrt|lrt|ktm|ets|monorail|rapid ?kl|bus|bas|train|ferry|ez-?link|simplygo|touch ?n ?go|tng|smart ?tag|vep|petrol|minyak|diesel|shell|petronas|caltex|esso|spc|sinopec|bhp|parking|car ?park|toll|tol|erp|causeway|bluesg|getgo|anywheel|car wash"), "Transport"],
+  [words("kopi|teh|toast|kaya|roti|half boiled eggs?"), "Breakfast"],
+  [words("rent|rental|sewa|landlord"), "Rent"],
+  [/爸|妈/, "Parents"],
+  [words("parent|mum|mom|mummy|mama|mother|dad|daddy|papa|father|ibu|ayah|allowance"), "Parents"],
+  [words("singtel|starhub|m1|simba|giga|circles(?:\\.life)?|maxis|hotlink|celcom|digi|u ?mobile|unifi|astro|netflix|spotify|disney|icloud|google one|youtube|chatgpt|amazon prime|prime video|subscription|wifi|broadband|phone bill|mobile plan|data plan|prepaid|postpaid|top ?up|reload"), "Subscriptions"],
+  [words("bubble tea|boba|bbt|koi|liho|gong ?cha|chagee|chicha|each a cup|playmade|tealive|zus|starbucks|luckin|coffee bean|coffee|milo|100 ?plus|snack|chips|drink|minum|dessert|cendol|chendol|abc|kueh|kuih|gelato|llaollao|breadtalk|bakery|donut|doughnut|waffle|cake|chocolate|sweets?"), "Snacks & Drinks"],
+  [words("ntuc|fairprice|finest|giant|sheng siong|cold storage|redmart|donki|grocer|grocery|groceries|market|supermarket|pasar|aeon|jaya|lotus'?s?|tesco|mydin|econsave|speedmart|kk ?mart|7[- ]?eleven|7-?11|cheers|family ?mart|egg|milk|vegetable|sayur|fruit|buah"), "Grocery"],
+  [words("movie|cinema|gv|golden village|cathay|shaw|tgv|gsc|game|steam|concert|karaoke|ktv|kbox|bowling|arcade|timezone|zoo|uss|sentosa|genting"), "Entertainment"],
+  [words("gym|fitness|activesg|yoga|pilates|hair|haircut|barber|salon|spa|massage|urut|facial|nail|manicure|laundry|dobi"), "Personal"],
+  [words("shampoo|conditioner|soap|sabun|body ?wash|toothpaste|toothbrush|ubat gigi|tissue|toilet (?:paper|roll)|deodorant|razor|shaver|detergent|sanitary|pad|lotion|sunscreen|facial wash|cleanser"), "Toiletry"],
+  [words("clinic|klinik|polyclinic|hospital|doctor|dr|gp|pharma|pharmacy|farmasi|guardian|watsons|unity|caring|dental|dentist|medicine|ubat|panadol|tcm|sinseh|physio|vitamin|supplement|vaccine|check ?up|optical|spectacle|contact lens"), "Health"],
+  [words("uniqlo|zara|h&m|padini|cotton on|giordano|shein|nike|adidas|skechers|bata|shirt|t-?shirt|shoe|kasut|pants|seluar|jeans|dress|baju|jacket|sock|shorts"), "Clothes"],
+  [words("laptop|charger|cable|earbud|earphone|headphone|airpods|power ?bank|phone case|mouse|keyboard|monitor|adapter|battery|ssd|iphone|samsung|challenger|harvey norman|courts|best denki|senheng"), "Electronics"],
+  [words("shopee|lazada|amazon|taobao|temu|tiktok shop|carousell|qoo10|ikea|daiso|mr ?diy|miniso|kaison|eco ?shop|decathlon|mustafa"), "Shopping"],
+  [words("gift|hadiah|ang ?bao|ang ?pao|ang ?pow|hong ?bao|red packet|duit raya|present|birthday|wedding|hamper"), "Gifts"],
+  [words("flight|hotel|hostel|airbnb|agoda|klook|scoot|airasia|sia|firefly|batik air|jetstar|luggage|passport|travel insurance|changi|klia|tour"), "Travel"],
+  [/请/, "Belanja"],
+  [words("treat|belanja"), "Belanja"],
 ];
 
 /**
@@ -132,11 +159,12 @@ const KEYWORDS: [RegExp, string][] = [
  */
 export function suggestCategory(note: string, categories: string[], hour = new Date().getHours()): string | undefined {
   if (!note.trim()) return undefined;
-  const named = KEYWORDS.slice(0, 4).find(([re]) => re.test(note));
-  const dish = !named && DISHES.test(note.toLowerCase().replace(/[^a-z0-9]/g, ""));
-  const hit = named ?? (dish ? ([DISHES, MEAL] as const) : KEYWORDS.find(([re]) => re.test(note)));
-  const target = hit?.[1] === MEAL ? mealAt(hour) : hit?.[1];
-  if (target && categories.includes(target)) return target;
+  const squashed = note.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const target =
+    KEYWORDS.slice(0, 4).find(([re]) => re.test(note))?.[1] ??
+    (SNACKS_FIRST.test(squashed) ? "Snacks & Drinks" : DISHES.test(squashed) ? MEAL : KEYWORDS.find(([re]) => re.test(note))?.[1]);
+  const cat = target === MEAL ? mealAt(hour) : target;
+  if (cat && categories.includes(cat)) return cat;
   return categories.find((c) => c.toLowerCase() === note.trim().toLowerCase());
 }
 

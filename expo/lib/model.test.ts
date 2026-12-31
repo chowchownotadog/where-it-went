@@ -91,6 +91,35 @@ test("dishes and eateries suggest the meal at the time of entry; a meal word win
   expect(suggestCategory("meeting room", CATEGORIES, 13)).toBeUndefined();
 });
 
+test("common Singapore and Malaysia words suggest a category", () => {
+  const at = (note: string, hour = 13) => suggestCategory(note, CATEGORIES, hour);
+  expect(at("nasi lemak", 8)).toBe("Breakfast");
+  expect(at("mamak", 23)).toBe("Supper");
+  expect(at("roti canai", 20)).toBe("Dinner");
+  expect(at("bak kut teh")).toBe("Lunch");
+  expect(at("tapau cai png")).toBe("Lunch");
+  expect(at("curry puff")).toBe("Snacks & Drinks");
+  expect(at("Tealive")).toBe("Snacks & Drinks");
+  expect(at("teh tarik")).toBe("Breakfast");
+  expect(at("Touch n Go reload")).toBe("Transport");
+  expect(at("Petronas")).toBe("Transport");
+  expect(at("Lotus's")).toBe("Grocery");
+  expect(at("99 Speedmart")).toBe("Grocery");
+  expect(at("Maxis")).toBe("Subscriptions");
+  expect(at("sewa")).toBe("Rent");
+  expect(at("parents")).toBe("Parents");
+  expect(at("klinik")).toBe("Health");
+  expect(at("Watsons shampoo")).toBe("Toiletry");
+  expect(at("Mr DIY")).toBe("Shopping");
+  expect(at("baju raya")).toBe("Clothes");
+  expect(at("angpow")).toBe("Gifts");
+  expect(at("GSC")).toBe("Entertainment");
+  expect(at("haircut")).toBe("Personal");
+  expect(at("power bank")).toBe("Electronics");
+  expect(at("AirAsia")).toBe("Travel");
+  for (const plain of ["business card", "new phone", "chair", "camera men", "cabbage"]) expect(at(plain)).toBeUndefined();
+});
+
 test("the owner's category list, each name once", () => {
   expect(CATEGORIES).toEqual([
     "Breakfast", "Lunch", "Dinner", "Supper", "Snacks & Drinks", "Grocery", "Rent", "Parents", "Subscriptions",
