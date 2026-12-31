@@ -15,7 +15,7 @@ import { catColor, catSymbol, GREEN } from "@/lib/cats";
 import { canPickPhotos, pickPhoto } from "@/lib/files";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { calc, dayKey, money, parseDay, round2, shortDay, suggestCategory, ymOf } from "@/lib/model";
+import { calc, dayKey, mealAt, money, parseDay, round2, shortDay, suggestCategory, ymOf } from "@/lib/model";
 import { actions, todayKey, useData } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
@@ -25,8 +25,7 @@ const KEYS = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", ".
 const OPS = "+−×÷";
 
 function byTimeOfDay(categories: string[]) {
-  const h = new Date().getHours();
-  const guess = h < 4 ? "Supper" : h < 11 ? "Breakfast" : h < 16 ? "Lunch" : h < 22 ? "Dinner" : "Supper";
+  const guess = mealAt(new Date().getHours());
   return categories.includes(guess) ? guess : categories[0];
 }
 

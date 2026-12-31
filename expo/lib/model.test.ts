@@ -79,6 +79,18 @@ test("note keywords suggest a category", () => {
   expect(suggestCategory("rent", CATEGORIES)).toBe("Rent");
 });
 
+test("dishes and eateries suggest the meal at the time of entry; a meal word wins", () => {
+  expect(suggestCategory("Mcd", CATEGORIES, 13)).toBe("Lunch");
+  expect(suggestCategory("McDonald's", CATEGORIES, 19)).toBe("Dinner");
+  expect(suggestCategory("Charsiewfan", CATEGORIES, 12)).toBe("Lunch");
+  expect(suggestCategory("char siew fan", CATEGORIES, 12)).toBe("Lunch");
+  expect(suggestCategory("Hakkamee", CATEGORIES, 8)).toBe("Breakfast");
+  expect(suggestCategory("Wanton mee", CATEGORIES, 23)).toBe("Supper");
+  expect(suggestCategory("mcd breakfast", CATEGORIES, 20)).toBe("Breakfast");
+  expect(suggestCategory("Grab to office", CATEGORIES, 13)).toBe("Transport");
+  expect(suggestCategory("meeting room", CATEGORIES, 13)).toBeUndefined();
+});
+
 test("the owner's category list, each name once", () => {
   expect(CATEGORIES).toEqual([
     "Breakfast", "Lunch", "Dinner", "Supper", "Snacks & Drinks", "Grocery", "Rent", "Parents", "Subscriptions",

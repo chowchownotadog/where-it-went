@@ -89,13 +89,26 @@ export function migrateCategories<T extends Pick<Data, "categories" | "expenses"
   return { ...d, cats: 2, categories: [...CATEGORIES, ...new Set(extra)], expenses, limits, types };
 }
 
+/** Breakfast, Lunch, Dinner or Supper by the hour of the day (0-23). */
+export const mealAt = (hour: number) =>
+  hour < 4 ? "Supper" : hour < 11 ? "Breakfast" : hour < 16 ? "Lunch" : hour < 22 ? "Dinner" : "Supper";
+
+/** Stands for the meal at the time of entry: a dish can be any meal. */
+const MEAL = "*meal";
+
+/** Dishes and eateries, matched with spaces and punctuation removed: "Char siew fan", "Charsiewfan", "McDonald's". */
+const DISHES =
+  /mcd|mcdonald|macdonald|kfc|burgerking|jollibee|mosburger|subway|texaschicken|4fingers|charsiew|charsiu|chasiew|hakkamee|wantonmee|wantanmee|wonton|wantan|banmian|panmee|bakchor|bcm|chickenrice|duckrice|caifan|caipng|mixedrice|economicrice|nasilemak|nasigoreng|nasikandar|nasipadang|nasikerabu|meegoreng|meerebus|meesiam|meepok|meehoon|hokkienmee|prawnmee|lormee|currymee|laksa|kwayteow|kueyteow|kwaychap|horfun|beehoon|mihun|yongtaufoo|ytf|fishsoup|bakkutteh|porridge|congee|satay|dimsum|popiah|carrotcake|chaitowkway|ramen|sushi|pasta|pizza|burger|briyani|biryani|malatang|malaxiangguo|malahotpot|zichar|tzechar|steamboat|hotpot|bbq|hawker|foodcourt|grabfood|foodpanda|deliveroo/;
+const DISH_WORDS = /mee\b|\b(mian|rice|noodles?|nasi|soup|mala|curry)\b/i;
+
 const KEYWORDS: [RegExp, string][] = [
-  [/grab ?food|foodpanda|deliveroo/i, ""],
-  [/grab|gojek|tada|taxi|cab|ryde|mrt|bus|ez-?link|simplygo|train|lrt|petrol|parking|toll|erp/i, "Transport"],
-  [/kopi|teh|toast|kaya|breakfast|roti/i, "Breakfast"],
-  [/lunch|cai fan|chicken rice|mixed rice/i, "Lunch"],
+  [/breakfast/i, "Breakfast"],
+  [/lunch/i, "Lunch"],
   [/supper/i, "Supper"],
   [/dinner/i, "Dinner"],
+  [DISH_WORDS, MEAL],
+  [/grab|gojek|tada|taxi|cab|ryde|mrt|bus|ez-?link|simplygo|train|lrt|petrol|parking|toll|erp/i, "Transport"],
+  [/kopi|teh|toast|kaya|roti/i, "Breakfast"],
   [/rent|landlord/i, "Rent"],
   [/parents|mum|mom|dad|allowance/i, "Parents"],
   [/ntuc|fairprice|giant|sheng siong|cold storage|grocer|market|aeon|jaya/i, "Grocery"],
@@ -113,11 +126,17 @@ const KEYWORDS: [RegExp, string][] = [
   [/laptop|charger|cable|earbuds/i, "Electronics"],
 ];
 
-/** The category a note points to (Grab → Transport, kopi → Breakfast, rent → Rent), if the list still has it. */
-export function suggestCategory(note: string, categories: string[]): string | undefined {
+/**
+ * The category a note points to (Grab → Transport, kopi → Breakfast, rent → Rent), if the list still has it.
+ * A meal word wins; a dish or eatery (Mcd, wanton mee) points to the meal at `hour`.
+ */
+export function suggestCategory(note: string, categories: string[], hour = new Date().getHours()): string | undefined {
   if (!note.trim()) return undefined;
-  const hit = KEYWORDS.find(([re]) => re.test(note));
-  if (hit && categories.includes(hit[1])) return hit[1];
+  const named = KEYWORDS.slice(0, 4).find(([re]) => re.test(note));
+  const dish = !named && DISHES.test(note.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  const hit = named ?? (dish ? ([DISHES, MEAL] as const) : KEYWORDS.find(([re]) => re.test(note)));
+  const target = hit?.[1] === MEAL ? mealAt(hour) : hit?.[1];
+  if (target && categories.includes(target)) return target;
   return categories.find((c) => c.toLowerCase() === note.trim().toLowerCase());
 }
 
