@@ -1,12 +1,10 @@
 import { router } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { type Bill, billDue, money, shortDay, shortMonth } from "@/lib/model";
 import { tick } from "@/lib/haptics";
 import { actions } from "@/lib/store";
-import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +27,15 @@ export function BillRow({ bill, ym, last }: { bill: Bill; ym: string; last?: boo
         className="min-h-[60px] flex-1 flex-row items-center active:opacity-60"
       >
         <View className="min-h-[44px] min-w-[44px] items-center justify-center">
-          <SymbolView {...symbolProps(paid ? "checkmark.circle.fill" : "circle", { android: paid ? "check_circle" : "radio_button_unchecked" })} size={26} tintColor={paid ? c.primary : c.mutedForeground} />
+          {/* Drawn with plain views: the filled icon font showed a stray character on Android. */}
+          <View
+            className="h-[22px] w-[22px] items-center justify-center rounded-full"
+            style={{ borderWidth: 2, borderColor: paid ? c.primary : c.mutedForeground, backgroundColor: paid ? c.primary : "transparent" }}
+          >
+            {paid ? (
+              <View style={{ width: 6, height: 11, marginTop: -2, borderColor: "#fff", borderRightWidth: 2, borderBottomWidth: 2, transform: [{ rotate: "45deg" }] }} />
+            ) : null}
+          </View>
         </View>
         <View className={cn("min-h-[60px] flex-1 flex-row items-center gap-item", !last && "border-b-hairline border-border")}>
           <View className="flex-1">
