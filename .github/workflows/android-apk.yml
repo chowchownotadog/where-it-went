@@ -63,6 +63,6 @@ jobs:
         run: |
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest "$RUNNER_TEMP/pocket-pace.apk" \
-            --title "Pocket Pace (latest)" \
+            --title "Where it Went (latest)" \
             --notes "Built from ${GITHUB_SHA}. Download pocket-pace.apk below and open it on your Android phone." \
             --target "$GITHUB_SHA"

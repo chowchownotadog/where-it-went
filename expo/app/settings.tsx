@@ -53,7 +53,7 @@ export default function SettingsScreen() {
   };
   const backup = async () => {
     if (!canSaveFiles) return unavailable();
-    await saveFile(`pocket-pace-backup-${today}.json`, JSON.stringify(getData()), "application/json").catch(() => toast.show({ message: "Backup failed" }));
+    await saveFile(`where-it-went-backup-${today}.json`, JSON.stringify(getData()), "application/json").catch(() => toast.show({ message: "Backup failed" }));
   };
   const importCSV = async () => {
     if (!canPickFiles) return unavailable();

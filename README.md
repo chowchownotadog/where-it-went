@@ -1,4 +1,4 @@
-# Pocket Pace
+# Where it Went
 
 # Expenses app — Lovable spec
 
