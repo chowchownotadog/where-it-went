@@ -19,6 +19,7 @@
     },
     "plugins": [
       "./plugins/lovable-android-min-sdk",
+      "./plugins/android-add-expense-shortcut",
       "expo-router",
       "expo-asset",
       "expo-status-bar",
